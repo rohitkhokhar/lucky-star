@@ -21,6 +21,7 @@ import WalletDeposit from "./wallet-deposite";
 import LuckyStarLogo from "../assets/luckystarLogo.png";
 import LuckyStarimage1 from "../assets/LuckyStarimage1.jpeg";
 import LuckyStarimage2 from "../assets/LuckyStarimage2.jpeg";
+import jumbo from "../assets/jumbo.jpeg";
 import LuckyStarimage3 from "../assets/LuckyStarimage3.jpeg";
 import LuckyStarimage4 from "../assets/LuckyStarimage4.jpeg";
 
@@ -261,7 +262,7 @@ const Dashboard = () => {
           <Link to="/live/jumbo/table1" className="flex flex-col items-center group">
             <div className="w-28 h-16 bg-white border-4 rounded-lg overflow-hidden group-hover:scale-105 transition">
               <img
-                src={LuckyStarimage2}
+                src={jumbo}
                 className="w-full h-full object-cover"
                 alt=""
               />

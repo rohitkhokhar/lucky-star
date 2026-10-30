@@ -596,8 +596,9 @@ html {
 
 .grid-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    grid-template-columns: repeat(10, minmax(0, 1fr));
     gap: 5px;
+    width: 100%;
 }
 
 .bet-btn {
@@ -1312,7 +1313,7 @@ html {
     }
 
     .grid-container {
-        grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+        grid-template-columns: repeat(10, minmax(0, 1fr));
         gap: 3px;
     }
 
@@ -1514,7 +1515,7 @@ html {
     }
 
     .grid-container {
-        grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+        grid-template-columns: repeat(10, minmax(0, 1fr));
         gap: 3px;
     }
 
@@ -1758,7 +1759,7 @@ html {
     }
 
     .grid-container {
-        grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+        grid-template-columns: repeat(10, minmax(0, 1fr));
     }
 }
 
@@ -2209,5 +2210,70 @@ html {
   .result-history-slot {
     font-size: 8px;
   }
+}
+
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.heading-btn {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+    width: 100%;
+    padding: 2px 5px;
+    box-sizing: border-box;
+    color: #FFD400;
+    background-color: rgba(255, 255, 255, 0);
+    pointer-events: none;
+    cursor: default;
+}
+
+.heading-btn .number {
+    display: block;
+    width: 100%;
+    margin: 0;
+    text-align: center !important;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .grid-container {
+        gap: 4px;
+    }
+
+    .heading-btn {
+        min-height: 15px;
+        padding: 2px;
+    }
+
+    .heading-btn .number {
+        font-size: 13px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .grid-container {
+        gap: 3px;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+    }
+
+    .heading-btn {
+        min-height: 26px;
+        padding: 1px;
+    }
+
+    .heading-btn .number {
+        font-size: 11px;
+    }
 }
 
