@@ -5,6 +5,7 @@ import {
   setMarketType as setReduxMarketType,
   setSelectedCoin as setReduxSelectedCoin,
   undoLastBet,
+  clearBets,
 } from "../../../redux/betSlice";
 
 // Helper function to format numbers
@@ -32,6 +33,7 @@ function Box1({
   coins: propCoins,
   handleCoinSelect,
   handleUndo: propHandleUndo,
+  onClearBets,
   userBalance,
   totalBet: propTotalBet,
   placeBet,
@@ -47,8 +49,11 @@ function Box1({
   const dispatch = useDispatch();
   const reduxBetState = useSelector((state) => state.bet) || {};
 
-  const currentMarket =
-    (propMarketType || reduxBetState.marketType || "open").toLowerCase();
+  const currentMarket = (
+    propMarketType ||
+    reduxBetState.marketType ||
+    "open"
+  ).toLowerCase();
   const currentSelectedCoin = propSelectedCoin || reduxBetState.selectedCoin;
 
   const currentBalance = total_wallet ?? userBalance ?? 0;
@@ -58,7 +63,7 @@ function Box1({
       ? propTotalBet
       : Object.values(reduxBetState.bets || {}).reduce(
           (sum, b) => sum + Number(b.amount || 0),
-          0
+          0,
         );
 
   const displayCoins =
@@ -78,10 +83,21 @@ function Box1({
     Boolean(btnDisabled);
 
   const handleMarketChange = (newType) => {
-    if (isGameDisabled) return;
+    if (isGameDisabled || currentMarket === newType) return;
+
+    // Reset all previous bets
+    if (onClearBets) {
+      onClearBets();
+    } else {
+      dispatch(clearBets());
+      dispatch(setReduxSelectedCoin(null));
+    }
+
+    // Set clicked market
     if (propSetMarketType) {
       propSetMarketType(newType);
     }
+
     dispatch(setReduxMarketType(newType));
   };
 
@@ -155,7 +171,6 @@ function Box1({
               disabled={isGameDisabled}
               checked={currentMarket === "open"}
               onChange={() => handleMarketChange("open")}
-              style={{ accentColor: "#FFC107" }}
             />{" "}
             Open
           </label>
@@ -175,7 +190,6 @@ function Box1({
               disabled={isGameDisabled}
               checked={currentMarket === "close"}
               onChange={() => handleMarketChange("close")}
-              style={{ accentColor: "#FFC107" }}
             />{" "}
             Close
           </label>
@@ -200,7 +214,9 @@ function Box1({
                 style={{
                   flexShrink: 0,
                   cursor: isGameDisabled ? "not-allowed" : "pointer",
-                  ...(isGameDisabled ? { opacity: 0.5, filter: "grayscale(60%)" } : {}),
+                  ...(isGameDisabled
+                    ? { opacity: 0.5, filter: "grayscale(60%)" }
+                    : {}),
                 }}
                 className={`chip chip-${chipClass} ${isSelected ? "active" : ""}`}
                 data-val={coin.value}

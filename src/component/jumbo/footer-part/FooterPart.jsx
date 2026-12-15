@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState,useRef, useEffect } from "react";
 
 import "./footer.css";
 import LuckyStarLogo from "../../../assets/luckystarLogo.png";
@@ -50,10 +50,13 @@ const parseSocketMessage = (msg, fallback = "") => {
   if (typeof msg === "object") {
     if ("open" in msg || "close" in msg) {
       const openVal = typeof msg.open === "object" ? msg.open?.msg : msg.open;
-      const closeVal = typeof msg.close === "object" ? msg.close?.msg : msg.close;
+      const closeVal =
+        typeof msg.close === "object" ? msg.close?.msg : msg.close;
 
-      const hasOpenString = typeof openVal === "string" && openVal.trim() !== "";
-      const hasCloseString = typeof closeVal === "string" && closeVal.trim() !== "";
+      const hasOpenString =
+        typeof openVal === "string" && openVal.trim() !== "";
+      const hasCloseString =
+        typeof closeVal === "string" && closeVal.trim() !== "";
 
       if (hasOpenString && hasCloseString) {
         return `${openVal.trim()} | ${closeVal.trim()}`;
@@ -61,8 +64,12 @@ const parseSocketMessage = (msg, fallback = "") => {
       if (hasOpenString) return openVal.trim();
       if (hasCloseString) return closeVal.trim();
 
-      const isOpenTruthy = Boolean(openVal && openVal !== "0" && openVal !== "false");
-      const isCloseTruthy = Boolean(closeVal && closeVal !== "0" && closeVal !== "false");
+      const isOpenTruthy = Boolean(
+        openVal && openVal !== "0" && openVal !== "false",
+      );
+      const isCloseTruthy = Boolean(
+        closeVal && closeVal !== "0" && closeVal !== "false",
+      );
 
       if (isOpenTruthy && isCloseTruthy) {
         return fallback || "Open & Close Round Started!";
@@ -102,17 +109,18 @@ function FooterPart({ roomId }) {
   const user = JSON.parse(localStorage.getItem("user")) ?? null;
   const total_wallet = JSON.parse(localStorage.getItem("total_wallet")) ?? 0;
   const [selectedCoin, setSelectedCoin] = useState(
-    reduxBet.selectedCoin || null
+    reduxBet.selectedCoin || null,
   );
-  const [marketType, setMarketType] = useState(
-    reduxBet.marketType || "open"
-  );
+  const [marketType, setMarketType] = useState(reduxBet.marketType || "open");
   const [userBalance, setUserBalance] = useState(null);
   const [coinPositions, setCoinPositions] = useState([]);
   const [gameState, setGameState] = useState("betting");
   const [centerCard, setCenterCard] = useState(null);
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState("info");
+  const placementQueueRef = useRef([]);
+  const currentPlacementRef = useRef(null);
+  const responsesLeftRef = useRef(0);
   const [data, setData] = useState({
     user_total_bet: 0,
   });
@@ -124,7 +132,6 @@ function FooterPart({ roomId }) {
   const [btnDisabled, setBtnDisabled] = useState(false);
   const [isPlacingBet, setIsPlacingBet] = useState(false);
   const [resultHistory, setResultHistory] = useState([]);
-
 
   const [openWinCard, setOpenWinCard] = useState(null);
   const [winNumber, setWinNumber] = useState(null);
@@ -164,9 +171,9 @@ function FooterPart({ roomId }) {
   const coins =
     data?.bet_slots && data.bet_slots.length > 0
       ? data.bet_slots.map((value, index) => ({
-        value,
-        image: [border1, border2, border3, border4, border5][index % 5],
-      }))
+          value,
+          image: [border1, border2, border3, border4, border5][index % 5],
+        }))
       : defaultCoins;
 
   useEffect(() => {
@@ -241,60 +248,93 @@ function FooterPart({ roomId }) {
             ? audioMap.secondShootBahar
             : audioMap.secondShootAndar;
       } else {
-        audio =
-          winSide === "bahar"
-            ? audioMap.baharWins
-            : audioMap.andarWins;
+        audio = winSide === "bahar" ? audioMap.baharWins : audioMap.andarWins;
       }
 
       audio.currentTime = 0;
-      audio.play().catch(() => { });
+      audio.play().catch(() => {});
     } catch (err) {
       console.log("Audio play error:", err);
     }
   };
 
   const parseWinCard = (winCard) => {
-  if (!winCard || typeof winCard !== "string") {
+    if (!winCard || typeof winCard !== "string") {
+      return {
+        openCard: null,
+        number: null,
+        closeCard: null,
+      };
+    }
+
+    const parts = winCard.split("-");
+
     return {
-      openCard: null,
-      number: null,
-      closeCard: null,
+      openCard: parts[0] && parts[0] !== "***" ? parts[0] : null,
+
+      number:
+        parts[1] && parts[1] !== "**" && parts[1] !== "*" && parts[1] !== "***"
+          ? parts[1]
+          : parts[1] === "*"
+            ? "*"
+            : null,
+
+      closeCard: parts[2] && parts[2] !== "***" ? parts[2] : null,
     };
-  }
-
-  const parts = winCard.split("-");
-
-  return {
-    openCard:
-      parts[0] && parts[0] !== "***"
-        ? parts[0]
-        : null,
-
-    number:
-      parts[1] &&
-      parts[1] !== "**" &&
-      parts[1] !== "*" &&
-      parts[1] !== "***"
-        ? parts[1]
-        : parts[1] === "*"
-          ? "*"
-          : null,
-
-    closeCard:
-      parts[2] && parts[2] !== "***"
-        ? parts[2]
-        : null,
   };
-};
 
-const [winX, setWinX] = useState({
-  single: 90,
-  single_pana: 1500,
-  double_pana: 2500,
-  triple_pana: 7500,
-  jodi: 900,
-});
+  const [winX, setWinX] = useState({
+    single: 90,
+    single_pana: 1500,
+    double_pana: 2500,
+    triple_pana: 7500,
+    jodi: 900,
+  });
+
+  useEffect(() => {
+    const socket = getSocket();
+
+    if (!socket) return;
+
+    const onBetResponse = (res) => {
+      if (res?.en !== "LIVE_MATKA_GAME_PLACE_BET") return;
+
+      if (!currentPlacementRef.current) return;
+
+      // Current placement response received
+      responsesLeftRef.current -= 1;
+
+      if (responsesLeftRef.current > 0) return;
+
+      // Next placement
+      if (placementQueueRef.current.length > 0) {
+        const next = placementQueueRef.current.shift();
+
+        currentPlacementRef.current = next;
+        responsesLeftRef.current = 1;
+
+        socket.emit("req", {
+          en: "LIVE_MATKA_GAME_PLACE_BET",
+          data: next,
+        });
+
+        return;
+      }
+
+      // All placements completed
+      currentPlacementRef.current = null;
+      placementQueueRef.current = [];
+      responsesLeftRef.current = 0;
+
+      setIsPlacingBet(false);
+    };
+
+    socket.on("res", onBetResponse);
+
+    return () => {
+      socket.off("res", onBetResponse);
+    };
+  }, []);
 
   useEffect(() => {
     const socket = getSocket();
@@ -313,7 +353,7 @@ const [winX, setWinX] = useState({
 
         const errorMsg = parseSocketMessage(
           response.msg,
-          "Bet placement failed!"
+          "Bet placement failed!",
         );
         setToastMessage(errorMsg);
         setToastType("error");
@@ -328,36 +368,39 @@ const [winX, setWinX] = useState({
           setData(data);
           setWinX(data?.win_x || {});
           setWinColorCard(data?.win_color_card || null);
-          if(data?.draw_details?.open?.state === "bet" ) {
+          if (data?.draw_details?.open?.state === "bet") {
             setMarketType("open");
-          } else if(data?.draw_details?.open?.state === "lock") {
+          } else if (data?.draw_details?.open?.state === "lock") {
             setMarketType("close");
-          } 
+          }
           const parsedWinCard = parseWinCard(data?.win_card);
-            console.log("RESTORE WIN CARD:", {
-              win_card: data?.win_card,
-              draw_details: data?.draw_details,
-              parsed: parsedWinCard,
-            });
+          console.log("RESTORE WIN CARD:", {
+            win_card: data?.win_card,
+            draw_details: data?.draw_details,
+            parsed: parsedWinCard,
+          });
 
-            // OPEN RESULT
-            if (data?.draw_details?.open?.state === "win") {
-              setOpenWinCard(parsedWinCard.openCard);
-              setWinNumber(parsedWinCard.number);
-            } else {
-              setOpenWinCard(null);
-              setWinNumber(null);
-            }
+          // OPEN RESULT
+          if (data?.draw_details?.open?.state === "win") {
+            setOpenWinCard(parsedWinCard.openCard);
+            setWinNumber(parsedWinCard.number);
+          } else {
+            setOpenWinCard(null);
+            setWinNumber(null);
+          }
 
-            // CLOSE RESULT
-            if (data?.draw_details?.close?.state === "win") {
-              setCloseWinCard(parsedWinCard.closeCard);
-            } else {
-              setCloseWinCard(null);
-            }
+          // CLOSE RESULT
+          if (data?.draw_details?.close?.state === "win") {
+            setCloseWinCard(parsedWinCard.closeCard);
+          } else {
+            setCloseWinCard(null);
+          }
 
           setGameState(data.game_state);
-          if (data.game_state === "round_start" || data.game_state === "round_end") {
+          if (
+            data.game_state === "round_start" ||
+            data.game_state === "round_end"
+          ) {
             setBtnDisabled(true);
           } else if (data.game_state && data.game_state.includes("bet")) {
             setBtnDisabled(false);
@@ -531,7 +574,7 @@ const [winX, setWinX] = useState({
         case "LIVE_MATKA_GAME_START_ROUND":
         case "LIVE_GAME_START_ROUND":
           setGameState(data.game_state || "round_start");
-          setBtnDisabled(true); 
+          setBtnDisabled(true);
           setMarketType("open");
 
           setOpenWinCard(null);
@@ -570,8 +613,8 @@ const [winX, setWinX] = useState({
           setToastMessage(
             parseSocketMessage(
               data.msg,
-              "New Round started, please wait to start open/close bet......!"
-            )
+              "New Round started, please wait to start open/close bet......!",
+            ),
           );
           setToastType("info");
           setToastKey((prev) => prev + 1);
@@ -582,7 +625,8 @@ const [winX, setWinX] = useState({
           setIsPlacingBet(false);
 
           if (response.err || data?.err) {
-            const errorMsg = response.msg || data?.msg || "Bet placement failed!";
+            const errorMsg =
+              response.msg || data?.msg || "Bet placement failed!";
             setToastMessage(errorMsg);
             setToastType("error");
             setToastKey((prev) => prev + 1);
@@ -591,11 +635,13 @@ const [winX, setWinX] = useState({
 
           // Handle Success
           const placedAmount = data?.total_bet_amount || totalBet;
-          const ticketText = data?.ticket_id ? ` (Ticket: ${data.ticket_id})` : "";
+          const ticketText = data?.ticket_id
+            ? ` (Ticket: ${data.ticket_id})`
+            : "";
           const successMsg =
             data?.msg && data.msg.trim() !== ""
               ? data.msg
-              : `Bet Placed: ₹${Number(placedAmount).toLocaleString()} successfully!${ticketText}`;
+              : `Bet Placed successfully!${ticketText}`;
 
           setToastMessage(successMsg);
           setToastType("success");
@@ -662,7 +708,7 @@ const [winX, setWinX] = useState({
           setGameState(
             typeof data.game_state === "string"
               ? data.game_state
-              : "start_round_first_bet"
+              : "start_round_first_bet",
           );
           const currentRoundKey =
             data.bet_no === "first_bet"
@@ -708,24 +754,26 @@ const [winX, setWinX] = useState({
             });
           }
           const rawBetNo = typeof data.bet_no === "string" ? data.bet_no : "";
-          const rawMarketType = typeof data.market_type === "string" ? data.market_type : "";
-          const rawGameState = typeof data.game_state === "string" ? data.game_state : "";
+          const rawMarketType =
+            typeof data.market_type === "string" ? data.market_type : "";
+          const rawGameState =
+            typeof data.game_state === "string" ? data.game_state : "";
 
           const betStartLabel = rawBetNo
             ? rawBetNo
-              .replace(/_/g, " ")
-              .replace(/\b\w/g, (char) => char.toUpperCase())
+                .replace(/_/g, " ")
+                .replace(/\b\w/g, (char) => char.toUpperCase())
             : rawMarketType
               ? rawMarketType.toUpperCase()
               : rawGameState
                 ? rawGameState
-                  .replace(/_/g, " ")
-                  .replace(/\b\w/g, (char) => char.toUpperCase())
+                    .replace(/_/g, " ")
+                    .replace(/\b\w/g, (char) => char.toUpperCase())
                 : "Betting";
 
           const displayMsg = parseSocketMessage(
             data.msg,
-            `${betStartLabel} Round Started!`
+            `${betStartLabel} Round Started!`,
           );
           setToastMessage(displayMsg);
           setToastType("info");
@@ -734,7 +782,7 @@ const [winX, setWinX] = useState({
           break;
         }
 
-        case "LIVE_MATKA_GAME_OPEN_BET_LOCK":{
+        case "LIVE_MATKA_GAME_OPEN_BET_LOCK": {
           setMarketType("close");
 
           break;
@@ -745,29 +793,31 @@ const [winX, setWinX] = useState({
           setBtnDisabled(true);
           setShowBetPreview(false);
           const rawBetNo = typeof data.bet_no === "string" ? data.bet_no : "";
-          const rawMarketType = typeof data.market_type === "string" ? data.market_type : "";
-          const rawGameState = typeof data.game_state === "string" ? data.game_state : "";
+          const rawMarketType =
+            typeof data.market_type === "string" ? data.market_type : "";
+          const rawGameState =
+            typeof data.game_state === "string" ? data.game_state : "";
 
           const lockedBetLabel = rawBetNo
             ? rawBetNo
-              .replace(/_/g, " ")
-              .replace(/\b\w/g, (char) => char.toUpperCase())
+                .replace(/_/g, " ")
+                .replace(/\b\w/g, (char) => char.toUpperCase())
             : rawMarketType
               ? rawMarketType.toUpperCase()
               : rawGameState
                 ? rawGameState
-                  .replace(/_/g, " ")
-                  .replace(/\b\w/g, (char) => char.toUpperCase())
+                    .replace(/_/g, " ")
+                    .replace(/\b\w/g, (char) => char.toUpperCase())
                 : "Betting";
 
           setGameState(
             typeof data.game_state === "string"
               ? data.game_state
-              : "bet_locked"
+              : "bet_locked",
           );
           const displayMsg = parseSocketMessage(
             data.msg,
-            `${lockedBetLabel} locked.`
+            `${lockedBetLabel} locked.`,
           );
           setToastMessage(displayMsg);
           setToastType("error");
@@ -780,29 +830,31 @@ const [winX, setWinX] = useState({
           setBtnDisabled(true);
           setShowBetPreview(false);
           const rawBetNo = typeof data.bet_no === "string" ? data.bet_no : "";
-          const rawMarketType = typeof data.market_type === "string" ? data.market_type : "";
-          const rawGameState = typeof data.game_state === "string" ? data.game_state : "";
+          const rawMarketType =
+            typeof data.market_type === "string" ? data.market_type : "";
+          const rawGameState =
+            typeof data.game_state === "string" ? data.game_state : "";
 
           const closedBetLabel = rawBetNo
             ? rawBetNo
-              .replace(/_/g, " ")
-              .replace(/\b\w/g, (char) => char.toUpperCase())
+                .replace(/_/g, " ")
+                .replace(/\b\w/g, (char) => char.toUpperCase())
             : rawMarketType
               ? rawMarketType.toUpperCase()
               : rawGameState
                 ? rawGameState
-                  .replace(/_/g, " ")
-                  .replace(/\b\w/g, (char) => char.toUpperCase())
+                    .replace(/_/g, " ")
+                    .replace(/\b\w/g, (char) => char.toUpperCase())
                 : "Betting";
 
           setGameState(
             typeof data.game_state === "string"
               ? data.game_state
-              : "no_more_bet"
+              : "no_more_bet",
           );
           const displayMsg = parseSocketMessage(
             data.msg,
-            `${closedBetLabel} round closed.`
+            `${closedBetLabel} round closed.`,
           );
           setToastMessage(displayMsg);
           setToastType("error");
@@ -811,7 +863,7 @@ const [winX, setWinX] = useState({
         }
 
         case "LIVE_MATKA_GAME_UPDATE_X_CONFIGS": {
-           setWinX((prev) => ({
+          setWinX((prev) => ({
             ...prev,
             ...(data?.win_x || {}),
           }));
@@ -822,7 +874,7 @@ const [winX, setWinX] = useState({
         case "LIVE_GAME_WINNER": {
           setGameState(data.game_state);
           const { win_type, win_card, win_color_card } = data;
-          
+
           console.log("LIVE_MATKA_GAME_WINNER data:", gameState, data);
           // setBtnDisabled(true);
           // setShowBetPreview(false);
@@ -845,7 +897,7 @@ const [winX, setWinX] = useState({
             setOpenWinCard(parsed.openCard);
             setWinNumber(parsed.number);
             setCloseWinCard(parsed.closeCard);
-            
+
             setBtnDisabled(true);
             setShowBetPreview(false);
           }
@@ -894,12 +946,12 @@ const [winX, setWinX] = useState({
                 )}
                 {/* SECOND BET – AFTER INITIAL 2 CARDS */}
                 {/* {isSecondBet && !isInitialTwoCardsWin && (
-                  <>
-                    {winSide === "bahar"
-                      ? "Second Shoot Bahar Win"
-                      : "Second Shoot Andar Win"}
-                  </>
-                )} */}
+                    <>
+                      {winSide === "bahar"
+                        ? "Second Shoot Bahar Win"
+                        : "Second Shoot Andar Win"}
+                    </>
+                  )} */}
               </>
             );
           });
@@ -996,8 +1048,8 @@ const [winX, setWinX] = useState({
                       <br />
                       Winning side: <strong>{winSide?.toUpperCase()}</strong>
                       {/* {winSide === "bahar"
-                        ? "Second Shoot Bahar Win"
-                        : "Second Shoot Andar Win"} */}
+                          ? "Second Shoot Bahar Win"
+                          : "Second Shoot Andar Win"} */}
                     </>
                   )}
                 </>
@@ -1155,7 +1207,7 @@ const [winX, setWinX] = useState({
 
   const totalBet = Object.values(currentBets).reduce(
     (sum, pos) => sum + Number(pos.amount || 0),
-    0
+    0,
   );
 
   const mapGameTypeToCategory = (gameType) => {
@@ -1247,6 +1299,114 @@ const [winX, setWinX] = useState({
     setShowBetPreview(true);
   };
 
+  // const confirmAndPlaceBet = () => {
+  //   setShowBetPreview(false);
+
+  //   if (isBettingDisabled) {
+  //     setToastMessage("Betting is not allowed at this stage.");
+  //     setToastType("error");
+  //     setToastKey((prev) => prev + 1);
+  //     return;
+  //   }
+
+  //   if (isPlacingBet) return;
+
+  //   if (totalBet <= 0) {
+  //     setToastMessage("No bets placed! Please select coins and numbers.");
+  //     setToastType("error");
+  //     setToastKey((prev) => prev + 1);
+  //     return;
+  //   }
+
+  //   const currentBal = total_wallet ?? userBalance ?? 0;
+
+  //   if (totalBet > currentBal && currentBal > 0) {
+  //     setToastMessage("Insufficient balance!");
+  //     setToastType("error");
+  //     setToastKey((prev) => prev + 1);
+  //     return;
+  //   }
+
+  //   const socket = getSocket();
+
+  //   if (!socket || !socket.connected) {
+  //     setToastMessage("Socket connection not available! Please try again.");
+  //     setToastType("error");
+  //     setToastKey((prev) => prev + 1);
+  //     return;
+  //   }
+
+  //   // Separate Jodi and Other Bets
+  //   const jodiBetsByMode = {};
+  //   const otherBetsByMode = {};
+
+  //   Object.values(currentBets).forEach((bet) => {
+  //     const mode = (bet.market || marketType || "open").toLowerCase();
+
+  //     const category = mapGameTypeToCategory(bet.gameType);
+  //     const numKey = String(bet.number);
+  //     const amount = Number(bet.amount || 0);
+
+  //     if (amount <= 0) return;
+
+  //     // JODI BET SEPARATE
+  //     if (category === "jodi") {
+  //       if (!jodiBetsByMode[mode]) {
+  //         jodiBetsByMode[mode] = {};
+  //       }
+
+  //       jodiBetsByMode[mode][numKey] =
+  //         (jodiBetsByMode[mode][numKey] || 0) + amount;
+  //     } else {
+  //       // OTHER BETS TOGETHER
+  //       if (!otherBetsByMode[mode]) {
+  //         otherBetsByMode[mode] = {};
+  //       }
+
+  //       if (!otherBetsByMode[mode][category]) {
+  //         otherBetsByMode[mode][category] = {};
+  //       }
+
+  //       otherBetsByMode[mode][category][numKey] =
+  //         (otherBetsByMode[mode][category][numKey] || 0) + amount;
+  //     }
+  //   });
+
+  //   const hasJodiBets = Object.keys(jodiBetsByMode).length > 0;
+  //   const hasOtherBets = Object.keys(otherBetsByMode).length > 0;
+
+  //   if (!hasJodiBets && !hasOtherBets) {
+  //     setToastMessage("No valid bets found!");
+  //     setToastType("error");
+  //     setToastKey((prev) => prev + 1);
+  //     return;
+  //   }
+
+  //   setIsPlacingBet(true);
+
+  //   setToastMessage("Placing bet, please wait...");
+  //   setToastType("info");
+  //   setToastKey((prev) => prev + 1);
+
+  //   // 1. SEND JODI BET SEPARATELY
+  //   Object.entries(jodiBetsByMode).forEach(([mode, bets]) => {
+  //     sendEvent("LIVE_MATKA_GAME_PLACE_BET", {
+  //       mode,
+  //       card_details: {
+  //         jodi: bets,
+  //       },
+  //     });
+  //   });
+
+  //   // 2. SEND ALL OTHER BETS TOGETHER
+  //   Object.entries(otherBetsByMode).forEach(([mode, card_details]) => {
+  //     sendEvent("LIVE_MATKA_GAME_PLACE_BET", {
+  //       mode,
+  //       card_details,
+  //     });
+  //   });
+  // };
+
   const confirmAndPlaceBet = () => {
     setShowBetPreview(false);
 
@@ -1265,6 +1425,7 @@ const [winX, setWinX] = useState({
     }
 
     const currentBal = total_wallet ?? userBalance ?? 0;
+
     if (totalBet > currentBal && currentBal > 0) {
       setToastMessage("Insufficient balance!");
       setToastType("error");
@@ -1273,6 +1434,7 @@ const [winX, setWinX] = useState({
     }
 
     const socket = getSocket();
+
     if (!socket || !socket.connected) {
       setToastMessage("Socket connection not available! Please try again.");
       setToastType("error");
@@ -1280,34 +1442,187 @@ const [winX, setWinX] = useState({
       return;
     }
 
-    // Group bets by mode ("open", "close")
+    if (currentPlacementRef.current) {
+      setToastMessage("Previous bet is still processing!");
+      setToastType("error");
+      setToastKey((prev) => prev + 1);
+      return;
+    }
+
     const betsByMode = {};
 
     Object.values(currentBets).forEach((bet) => {
       const mode = (bet.market || marketType || "open").toLowerCase();
+
       if (!betsByMode[mode]) {
         betsByMode[mode] = {};
       }
+
       const category = mapGameTypeToCategory(bet.gameType);
+
       if (!betsByMode[mode][category]) {
         betsByMode[mode][category] = {};
       }
+
       const numKey = String(bet.number);
+
       betsByMode[mode][category][numKey] =
         (betsByMode[mode][category][numKey] || 0) + Number(bet.amount || 0);
     });
 
+    // Separate Jodi and remaining bets
+    const jodiPlacements = [];
+    const otherPlacements = [];
+
+    Object.entries(betsByMode).forEach(([mode, card_details]) => {
+      const jodi = {};
+      const others = {};
+
+      Object.entries(card_details).forEach(([category, numbers]) => {
+        if (category.toLowerCase() === "jodi") {
+          jodi[category] = numbers;
+        } else {
+          others[category] = numbers;
+        }
+      });
+
+      if (Object.keys(jodi).length) {
+        jodiPlacements.push({
+          mode,
+          card_details: jodi,
+        });
+      }
+
+      if (Object.keys(others).length) {
+        otherPlacements.push({
+          mode,
+          card_details: others,
+        });
+      }
+    });
+
+    // Jodi first, remaining bets afterwards
+    const placements = [...jodiPlacements, ...otherPlacements];
+    console.log("placements",placements);
+    if (!placements.length) return;
+
     setIsPlacingBet(true);
+
     setToastMessage("Placing bet, please wait...");
     setToastType("info");
     setToastKey((prev) => prev + 1);
 
-    Object.entries(betsByMode).forEach(([mode, card_details]) => {
-      sendEvent("LIVE_MATKA_GAME_PLACE_BET", {
-        mode,
-        card_details,
-      });
+    // Queue remaining placements
+    placementQueueRef.current = placements.slice(1);
+
+    // First placement
+    currentPlacementRef.current = placements[0];
+    responsesLeftRef.current = 1;
+
+    socket.emit("req", {
+      en: "LIVE_MATKA_GAME_PLACE_BET",
+      data: placements[0],
     });
+  };
+
+  // old code
+  // const confirmAndPlaceBet = () => {
+  //   setShowBetPreview(false);
+
+  //   if (isBettingDisabled) {
+  //     setToastMessage("Betting is not allowed at this stage.");
+  //     setToastType("error");
+  //     setToastKey((prev) => prev + 1);
+  //     return;
+  //   }
+
+  //   if (totalBet <= 0) {
+  //     setToastMessage("No bets placed! Please select coins and numbers.");
+  //     setToastType("error");
+  //     setToastKey((prev) => prev + 1);
+  //     return;
+  //   }
+
+  //   const currentBal = total_wallet ?? userBalance ?? 0;
+  //   if (totalBet > currentBal && currentBal > 0) {
+  //     setToastMessage("Insufficient balance!");
+  //     setToastType("error");
+  //     setToastKey((prev) => prev + 1);
+  //     return;
+  //   }
+
+  //   const socket = getSocket();
+  //   if (!socket || !socket.connected) {
+  //     setToastMessage("Socket connection not available! Please try again.");
+  //     setToastType("error");
+  //     setToastKey((prev) => prev + 1);
+  //     return;
+  //   }
+
+  //   // Group bets by mode ("open", "close")
+  //   const betsByMode = {};
+
+  //   Object.values(currentBets).forEach((bet) => {
+  //     const mode = (bet.market || marketType || "open").toLowerCase();
+  //     if (!betsByMode[mode]) {
+  //       betsByMode[mode] = {};
+  //     }
+  //     const category = mapGameTypeToCategory(bet.gameType);
+  //     if (!betsByMode[mode][category]) {
+  //       betsByMode[mode][category] = {};
+  //     }
+  //     const numKey = String(bet.number);
+  //     betsByMode[mode][category][numKey] =
+  //       (betsByMode[mode][category][numKey] || 0) + Number(bet.amount || 0);
+  //   });
+
+  //   setIsPlacingBet(true);
+  //   setToastMessage("Placing bet, please wait...");
+  //   setToastType("info");
+  //   setToastKey((prev) => prev + 1);
+
+  //   Object.entries(betsByMode).forEach(([mode, card_details]) => {
+  //     sendEvent("LIVE_MATKA_GAME_PLACE_BET", {
+  //       mode,
+  //       card_details,
+  //     });
+  //   });
+  // };
+
+  const handleClearBets = () => {
+    // Redux bets clear
+    dispatch(clearBets());
+
+    // Selected coin reset
+    // dispatch(setReduxSelectedCoin(null));
+    // setSelectedCoin(null);
+
+    // All visual bets reset
+    setCoinPositions([]);
+    setCoinHistory([]);
+    localCoinPositions = [];
+
+    // Pending bets reset
+    setPendingBets({
+      first: { andar: 0, bahar: 0 },
+      second: { andar: 0, bahar: 0 },
+      third: { andar: 0, bahar: 0 },
+    });
+
+    setRoundBets({
+      first: { andar: 0, bahar: 0 },
+      second: { andar: 0, bahar: 0 },
+      third: { andar: 0, bahar: 0 },
+    });
+
+    setBetAmounts({
+      first: 0,
+      second: 0,
+      third: 0,
+    });
+
+    setHasPlacedBet(false);
+    setShowBetPreview(false);
   };
 
   // const AnnouncementPopup = () => (
@@ -1334,9 +1649,7 @@ const [winX, setWinX] = useState({
       {/* Bet Preview Modal */}
       {showBetPreview && (
         <div className="history-popup show" id="preview-popup">
-          <div
-            className="history-popup-content"
-          >
+          <div className="history-popup-content">
             <h5
               style={{
                 textAlign: "center",
@@ -1479,6 +1792,7 @@ const [winX, setWinX] = useState({
         )}
         <Box1
           coins={coins}
+          onClearBets={handleClearBets}
           handleCoinSelect={handleCoinSelect}
           handleUndo={handleUndo}
           userBalance={userBalance}

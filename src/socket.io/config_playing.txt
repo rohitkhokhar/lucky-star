@@ -1,0 +1,424 @@
+{
+    "_id" : ObjectId("6a94593bdc01ad68470b4606"),
+    "draw_details" : {
+        "open" : {
+            "time" : "05:37:17 PM - 05:47:17 PM",
+            "utc_time" : ISODate("2026-11-03T12:07:17.823+0000"),
+            "end_utc_time" : ISODate("2026-11-03T12:17:17.823+0000"),
+            "result_time" : "",
+            "mode" : "open",
+            "color_card" : "",
+            "state" : "lock",
+            "win_no" : "",
+            "user_total_bet_amount" : NumberInt(0),
+            "winner" : NumberInt(0),
+            "total_bet_amount" : NumberInt(0),
+            "total_win_amount" : NumberInt(0),
+            "total_bet_on_cards" : {
+
+            },
+            "total_bet_on_cards_count" : {
+
+            },
+            "users_bet_on_cards" : {
+
+            },
+            "users_bet_on_cards_count" : {
+
+            },
+            "bet_users_cards" : {
+
+            },
+            "summary_bet" : {
+
+            },
+            "bets_tickets" : [
+                "TF26JE8VQ9",
+                "Q2HU6QGP4U"
+            ],
+            "winner_count" : NumberInt(0),
+            "winners" : [
+
+            ]
+        },
+        "close" : {
+            "time" : "05:37:17 PM - 05:57:17 PM",
+            "utc_time" : ISODate("2026-11-03T12:07:17.823+0000"),
+            "end_utc_time" : ISODate("2026-11-03T12:27:17.823+0000"),
+            "mode" : "close",
+            "color_card" : "",
+            "result_time" : "",
+            "state" : "lock",
+            "win_no" : "",
+            "user_total_bet_amount" : NumberInt(1450),
+            "winner" : NumberInt(0),
+            "total_bet_amount" : NumberInt(1450),
+            "total_win_amount" : NumberInt(0),
+            "total_bet_on_cards" : {
+                "jodi" : {
+                    "13" : NumberInt(50),
+                    "18" : NumberInt(50),
+                    "20" : NumberInt(50),
+                    "31" : NumberInt(150),
+                    "35" : NumberInt(50),
+                    "42" : NumberInt(50),
+                    "49" : NumberInt(50),
+                    "03" : NumberInt(200),
+                    "16" : NumberInt(200),
+                    "24" : NumberInt(100),
+                    "27" : NumberInt(100),
+                    "37" : NumberInt(100),
+                    "38" : NumberInt(100),
+                    "72" : NumberInt(100),
+                    "94" : NumberInt(100)
+                }
+            },
+            "total_bet_on_cards_count" : {
+                "jodi" : {
+                    "13" : NumberInt(1),
+                    "18" : NumberInt(1),
+                    "20" : NumberInt(1),
+                    "31" : NumberInt(2),
+                    "35" : NumberInt(1),
+                    "42" : NumberInt(1),
+                    "49" : NumberInt(1),
+                    "03" : NumberInt(1),
+                    "16" : NumberInt(1),
+                    "24" : NumberInt(1),
+                    "27" : NumberInt(1),
+                    "37" : NumberInt(1),
+                    "38" : NumberInt(1),
+                    "72" : NumberInt(1),
+                    "94" : NumberInt(1)
+                }
+            },
+            "users_bet_on_cards" : {
+                "6abf9986976c3cdbd4491c11" : {
+                    "jodi" : {
+                        "13" : NumberInt(50),
+                        "18" : NumberInt(50),
+                        "20" : NumberInt(50),
+                        "31" : NumberInt(150),
+                        "35" : NumberInt(50),
+                        "42" : NumberInt(50),
+                        "49" : NumberInt(50),
+                        "03" : NumberInt(200),
+                        "16" : NumberInt(200),
+                        "24" : NumberInt(100),
+                        "27" : NumberInt(100),
+                        "37" : NumberInt(100),
+                        "38" : NumberInt(100),
+                        "72" : NumberInt(100),
+                        "94" : NumberInt(100)
+                    }
+                }
+            },
+            "bets_tickets" : [
+                "TF26JE8VQ9",
+                "Q2HU6QGP4U"
+            ],
+            "users_bet_on_cards_count" : {
+                "6abf9986976c3cdbd4491c11" : {
+                    "jodi" : {
+                        "13" : NumberInt(1),
+                        "18" : NumberInt(1),
+                        "20" : NumberInt(1),
+                        "31" : NumberInt(2),
+                        "35" : NumberInt(1),
+                        "42" : NumberInt(1),
+                        "49" : NumberInt(1),
+                        "16" : NumberInt(1),
+                        "24" : NumberInt(1),
+                        "27" : NumberInt(1),
+                        "3" : NumberInt(1),
+                        "37" : NumberInt(1),
+                        "38" : NumberInt(1),
+                        "72" : NumberInt(1),
+                        "94" : NumberInt(1)
+                    }
+                }
+            },
+            "bet_users_cards" : {
+                "6abf9986976c3cdbd4491c11" : [
+                    "TF26JE8VQ9",
+                    "Q2HU6QGP4U"
+                ]
+            },
+            "summary_bet" : {
+                "types" : {
+                    "jodi" : NumberInt(1450)
+                }
+            },
+            "winner_count" : NumberInt(0),
+            "winners" : [
+
+            ]
+        }
+    },
+    "game_config" : {
+        "COMMISSION" : NumberInt(0),
+        "REWARD_X" : NumberInt(0),
+        "REWARD_NORMAL" : NumberInt(50),
+        "DRAW_TIME" : NumberInt(60),
+        "SPIN_TIME" : NumberInt(2),
+        "NEXT_GAME_TIME" : NumberInt(2)
+    },
+    "game_id" : "IVH31R5MIBPI",
+    "game_type" : "play_matka",
+    "game_state" : "bet_lock",
+    "roomId" : "table1",
+    "is_active" : false,
+    "date" : "03/11/2026",
+    "slot_time" : "05:47:17 PM - 05:57:17 PM",
+    "online_room_counter" : NumberInt(0),
+    "is_online" : false,
+    "start_time" : "",
+    "close_time" : "",
+    "win_card" : "***-**-***",
+    "winner_users" : [
+
+    ],
+    "draw_time" : "",
+    "last_win_cards" : [
+        "347-42-444|08:18:19 PM - 08:28:19 PM",
+        "335-14-455|11:44:48 AM - 11:54:48 AM",
+        "555-55-555|12:07:54 PM - 12:17:54 PM",
+        "555-55-555|12:32:02 PM - 12:42:02 PM",
+        "555-55-555|12:53:36 PM - 01:03:36 PM",
+        "444-22-444|01:34:16 PM - 01:44:16 PM",
+        "444-25-555|05:02:05 PM - 05:12:05 PM",
+        "220-45-555|05:28:50 PM - 05:38:50 PM",
+        "112-41-344|05:49:33 PM - 05:59:33 PM",
+        "000-09-333|06:24:51 PM - 06:34:51 PM",
+        "123-69-234|12:35:42 PM - 12:45:42 PM",
+        "123-69-333|01:02:04 PM - 01:12:04 PM",
+        "333-99-333|01:25:31 PM - 01:35:31 PM",
+        "124-73-111|02:07:46 PM - 02:17:46 PM",
+        "122-53-111|02:28:29 PM - 02:38:29 PM",
+        "222-66-222|02:53:53 PM - 03:03:53 PM",
+        "123-63-111|03:21:01 PM - 03:31:01 PM",
+        "111-33-111|03:46:50 PM - 03:56:50 PM",
+        "111-37-449|04:06:56 PM - 04:16:56 PM",
+        "999-77-999|06:46:34 PM - 06:56:34 PM",
+        "333-99-333|07:12:53 PM - 07:22:53 PM",
+        "123-69-234|12:52:56 PM - 01:02:56 PM",
+        "120-39-333|01:47:58 PM - 01:57:58 PM",
+        "333-99-333|02:21:33 PM - 02:31:33 PM",
+        "359-73-346|04:33:57 PM - 04:43:57 PM"
+    ],
+    "createdAt" : ISODate("2026-08-30T16:24:27.598+0000"),
+    "updatedAt" : ISODate("2026-11-03T12:27:17.915+0000"),
+    "__v" : NumberInt(0),
+    "game_time" : {
+        "setup_time" : ISODate("2026-11-03T12:07:17.043+0000"),
+        "round_start" : ISODate("2026-11-03T12:07:17.043+0000"),
+        "close_mode_end_time" : ISODate("2026-11-03T12:27:17.823+0000"),
+        "open_mode_end_time" : ISODate("2026-11-03T12:17:17.823+0000"),
+        "round_time" : ISODate("2026-11-03T12:17:17.823+0000")
+    },
+    "win_color_card" : "***=***",
+    "round_no" : NumberInt(5),
+    "today_date" : "03/11/2026"
+}
+
+live_game_palying
+{
+    "_id" : ObjectId("6835a89505b53a570fcca19d"),
+    "game_id" : "4RCKBIVVXKF0",
+    "game_state" : "round_start",
+    "game_type" : "live_game",
+    "bet_no" : "",
+    "center_card" : "",
+    "two_cards" : [
+
+    ],
+    "user_total_bet_amount" : NumberInt(0),
+    "total_bet_amount" : NumberInt(0),
+    "winners" : NumberInt(0),
+    "win_card" : "",
+    "win_side" : "",
+    "winner_users" : [
+
+    ],
+    "last_win_cards" : [
+        "s-6|andar",
+        "s-1|andar",
+        "s-7|bahar",
+        "s-2|andar",
+        "s-10|andar",
+        "h-13|andar",
+        "f-8|andar",
+        "f-5|bahar",
+        "c-13|bahar",
+        "f-8|andar"
+    ],
+    "next_deal_time" : "",
+    "user_joins" : [
+
+    ],
+    "join_robots" : [
+
+    ],
+    "createdAt" : ISODate("2025-05-27T11:57:09.365+0000"),
+    "updatedAt" : ISODate("2026-10-07T05:52:14.067+0000"),
+    "__v" : NumberInt(0),
+    "bet_users_cards" : {
+
+    },
+    "game_time" : {
+        "round_start" : ISODate("2026-10-07T05:52:14.067+0000")
+    },
+    "total_bet_on_cards" : {
+
+    },
+    "win_round" : "",
+    "roomId" : "table1",
+    "start_time" : "11:15 AM",
+    "close_time" : "10:00 PM",
+    "announcement_text" : "Shevat cat//9.15 la table band // table 9.15 la band  // table udya sakali 11.15 la chalu honar",
+    "online_room_counter" : NumberInt(54),
+    "is_online" : true,
+    "demo_total_bet_amount" : NumberInt(0),
+    "total_demo_bet_on_cards" : {
+
+    }
+}
+{
+    "_id" : ObjectId("69789ba13822807f13795ba6"),
+    "__v" : NumberInt(0),
+    "bet_no" : "second_bet",
+    "bet_users_cards" : {
+
+    },
+    "center_card" : "S-3",
+    "createdAt" : ISODate("2025-05-27T11:57:09.365+0000"),
+    "game_id" : "IU6LQEZVKJRD",
+    "game_state" : "start_round_second_bet",
+    "game_time" : {
+        "round_start" : ISODate("2026-09-09T15:56:56.866+0000"),
+        "set_joker" : ISODate("2026-09-09T15:57:06.770+0000"),
+        "first_bet" : ISODate("2026-09-09T15:57:06.904+0000"),
+        "no_more_first_bet" : ISODate("2026-09-09T15:57:11.038+0000"),
+        "second_bet" : ISODate("2026-09-09T15:57:13.224+0000")
+    },
+    "game_type" : "live_game",
+    "join_robots" : [
+
+    ],
+    "last_win_cards" : [
+        "c-1|bahar",
+        "c-1|andar",
+        "c-1|bahar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|bahar",
+        "c-1|andar",
+        "c-1|bahar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|bahar",
+        "c-1|bahar",
+        "c-1|andar"
+    ],
+    "next_deal_time" : "",
+    "roomId" : "table2",
+    "total_bet_amount" : NumberInt(0),
+    "total_bet_on_cards" : {
+
+    },
+    "two_cards" : [
+
+    ],
+    "updatedAt" : ISODate("2026-09-09T15:57:13.224+0000"),
+    "user_joins" : [
+
+    ],
+    "user_total_bet_amount" : NumberInt(0),
+    "win_card" : "",
+    "win_round" : "",
+    "win_side" : "",
+    "winner_users" : [
+
+    ],
+    "winners" : NumberInt(0),
+    "start_time" : "11:15 AM",
+    "close_time" : "10:00 PM",
+    "announcement_text" : "Testing chalu ahe bet lavu nka",
+    "online_room_counter" : NumberInt(-2),
+    "is_online" : false,
+    "demo_total_bet_amount" : NumberInt(0),
+    "total_demo_bet_on_cards" : {
+
+    }
+}
+{
+    "_id" : ObjectId("6978a2b43822807f13795ba7"),
+    "__v" : NumberInt(0),
+    "bet_no" : "",
+    "bet_users_cards" : {
+
+    },
+    "center_card" : "",
+    "createdAt" : ISODate("2025-05-27T11:57:09.365+0000"),
+    "game_id" : "4OYB5IO2DSBU",
+    "game_state" : "round_start",
+    "game_time" : {
+        "round_start" : ISODate("2026-06-24T04:31:35.475+0000")
+    },
+    "game_type" : "live_game",
+    "join_robots" : [
+
+    ],
+    "last_win_cards" : [
+        "c-1|andar",
+        "c-1|andar",
+        "c-1|bahar",
+        "c-1|bahar",
+        "c-1|bahar",
+        "c-1|andar",
+        "h-1|bahar"
+    ],
+    "next_deal_time" : "",
+    "roomId" : "table3",
+    "total_bet_amount" : NumberInt(0),
+    "total_bet_on_cards" : {
+
+    },
+    "two_cards" : [
+
+    ],
+    "updatedAt" : ISODate("2026-06-24T04:31:35.475+0000"),
+    "user_joins" : [
+
+    ],
+    "user_total_bet_amount" : NumberInt(0),
+    "win_card" : "",
+    "win_round" : "",
+    "win_side" : "",
+    "winner_users" : [
+
+    ],
+    "winners" : NumberInt(0),
+    "start_time" : "11:15 AM",
+    "close_time" : "10:00 PM",
+    "announcement_text" : "welcome to luckystar casino// good luck// tabel timing morning 11.15 to night 10.",
+    "is_online" : false,
+    "online_room_counter" : NumberInt(0),
+    "demo_total_bet_amount" : NumberInt(0),
+    "total_demo_bet_on_cards" : {
+
+    }
+}
+
