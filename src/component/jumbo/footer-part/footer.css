@@ -2234,6 +2234,12 @@ html {
     cursor: default;
 }
 
+.tab-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .heading-btn .number {
     display: block;
     width: 100%;

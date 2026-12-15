@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { setupWatcherjombo, stopWatcherjombo } from "../../socket.io/setupWatcherjombo";
 
-const WebRTCViewerJumbo = ({ muted, roomId = "table1" }) => {
+const WebRTCViewerJumbo = ({ muted, roomId = "play_matka" }) => {
   const videoRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
 
