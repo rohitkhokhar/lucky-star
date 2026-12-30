@@ -998,7 +998,49 @@ function FooterPart({ roomId }) {
           break;
         }
 
-        case "LIVE_MATKA_GAME_ROUND_WIN":
+        case "LIVE_MATKA_GAME_ROUND_WIN": {
+          if (data.user_id === user?._id) {
+            setToastMessage(() => {
+              if (data.msg) {
+                return <strong>{parseSocketMessage(data.msg)}</strong>;
+              }
+
+              const winningCards = Array.isArray(data.win_card)
+                ? data.win_card.filter(Boolean).join(", ")
+                : data.win_card
+                  ? String(data.win_card)
+                  : "";
+              const winAmount = Number(data.win_amount || 0);
+              const totalBetAmount = Number(data.total_bet_amount || 0);
+              const ticketIds = Array.isArray(data.ticket_id)
+                ? data.ticket_id.filter(Boolean)
+                : [];
+
+              return (
+                <>
+                  <strong>🎉 You Won!</strong>
+                  {winAmount > 0 && (
+                    <>
+                      <br />
+                      Amount: <strong>₹{winAmount}</strong>
+                    </>
+                  )}
+                  {winningCards && (
+                    <>
+                      <br />
+                      Winning card: <strong>{winningCards}</strong>
+                    </>
+                  )}
+                </>
+              );
+            });
+
+            setToastType("success");
+            setToastKey((prev) => prev + 1);
+          }
+          break;
+        }
+
         case "LIVE_GAME_ROUND_WIN": {
           if (data.user_id === user?._id) {
             setToastMessage(() => {
