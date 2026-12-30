@@ -11,7 +11,6 @@
 
 # misc
 .DS_Store
-.env.local
 .env.development.local
 .env.test.local
 .env.production.local
@@ -22,7 +21,6 @@ yarn-error.log*
 pnpm-debug.log*
 
 # editor directories and files
-.vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
@@ -40,3 +38,4 @@ pnpm-debug.log*
 /pnpm-lock.yaml
 temp_auto_push.bat
 temp_interactive_push.bat
+config.bat
