@@ -725,7 +725,7 @@ function Box2({
   const dealerCards = [1, 2, 3];
 
   /* ==========================================
-    TAB CHANGE - RESET SELECT BOX VALUES ONLY
+    TAB CHANGE - PRESERVE PLACED BETS
     ========================================== */
 
   const handleTabChange = (newTabKey) => {
@@ -735,9 +735,6 @@ function Box2({
     }
 
     if (newTabKey === activeTab) return;
-
-    // Reset select box values on grid, but do NOT clear My Bet
-    setGridBets({});
 
     setCycleOpen([]);
     setCycleClose([]);
